@@ -1,0 +1,58 @@
+/* Motion owns sheet transforms, including drag, entry and exit. */
+.sheet.motion-sheet{transition:none;will-change:auto}
+.sheet.motion-sheet[data-exiting]{pointer-events:none}
+.sheet.motion-sheet::backdrop{opacity:1;transition:opacity 180ms ease-out}
+.sheet.motion-sheet[data-exiting]::backdrop{opacity:0}
+@starting-style{.sheet.motion-sheet[open]::backdrop{opacity:0}}
+.animated-details-content{overflow:hidden;display:flow-root}
+.animated-details-content>label{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.edit-booking-sheet .extra-fields .animated-details-content>label{margin:12px 0}
+.payment-note .animated-details-content>label,.cancel-reason .animated-details-content>label{padding:0 12px 12px}
+.animated-details summary svg:last-child{transition:rotate 150ms ease-out}
+.animated-details summary[aria-expanded=true] svg:last-child{rotate:90deg}
+.animated-details[open] summary>svg:last-child{transform:none}
+.cancel-reason summary[aria-expanded=true]>svg:last-child,.comanda-photo-tips summary[aria-expanded=true]>svg:last-child{rotate:180deg}
+.edit-more-details summary>svg{transition:transform 150ms ease-out}
+.payment-methods button{transition:background-color 140ms ease-out,border-color 140ms ease-out,box-shadow 140ms ease-out}
+.complete-service{transition:background-color 180ms ease-out,color 180ms ease-out}
+.sheet-feedback{display:flex;align-items:center;gap:9px;flex-shrink:0;padding:12px;margin-bottom:16px;border:1px solid #d7e6ce;border-radius:12px;background:#f0f6eb;color:#286323;font-size:14px;line-height:1.5}
+.sheet-feedback svg{flex-shrink:0}
+.page-motion,.results-motion{min-width:0}
+.bottom-nav button>span.nav-icon-motion{position:relative;isolation:isolate;background:transparent}
+.navigation-indicator{position:absolute;inset:0;z-index:-1;border-radius:12px;background:var(--lime);pointer-events:none}
+.nav-icon-motion>svg{position:relative}
+.salon-calendar .salon-calendar-number{position:relative;isolation:isolate}
+.salon-calendar .salon-calendar-day.selected .salon-calendar-number{background:transparent}
+.calendar-selection{position:absolute;inset:0;z-index:-1;background:var(--purple);border-radius:50%;pointer-events:none}
+.calendar-number-text{position:relative;font-weight:inherit}
+.salon-calendar-number,.salon-calendar-dot{transition:background-color 160ms ease-out,color 160ms ease-out}
+.agenda-badge,.history-badge,.detail-state,.service-balance{transition:background-color 180ms ease-out,color 180ms ease-out,border-color 180ms ease-out}
+.comanda-flow li>span,.comanda-flow li::after{transition:background-color 180ms ease-out,color 180ms ease-out}
+.comanda-flow li[data-complete]>span{background:var(--lime);color:var(--purple)}
+.comanda-flow li[data-complete]::after{background:var(--purple)}
+.comanda-reading-status{font-size:18px;font-weight:600;color:var(--purple);margin:10px 0}
+.comanda-capture-panel[data-reading] .comanda-scan-icon{animation:comanda-reading 1.6s ease-in-out infinite}
+.settings-operation-status:empty{display:none}
+.settings-operation-status:not(:empty){position:sticky;top:0;z-index:15;background:#fff;border-left:3px solid var(--purple);padding:10px 12px;margin-bottom:12px;color:var(--purple);font-size:14px}
+.pin-native-input{transition:border-color 150ms ease-out,background-color 150ms ease-out}
+.empty-agenda>svg{animation:empty-icon-enter 220ms ease-out both}
+.form-error:not([data-motion-status]),.notice:not(.onboarding){animation:message-enter 160ms ease-out both}
+.settings-group .animated-details-content{min-width:0}
+.settings-group .animated-details-content>.booking-fields{margin-top:12px}
+.booking-fields [data-review-needed=true]{border-color:#a39a39;animation:review-attention 320ms ease-out}
+@keyframes comanda-reading{0%,100%{opacity:1;translate:0 0}50%{opacity:.65;translate:0 3px}}
+@keyframes empty-icon-enter{from{opacity:.5;scale:.95}to{opacity:1;scale:1}}
+@keyframes message-enter{from{opacity:.6}to{opacity:1}}
+@keyframes review-attention{from{background:#f0f5d5}to{background:#fff}}
+/* Keep native popover dismissal and top-layer behavior; only fade its surface. */
+.salon-popover[popover]{opacity:0;pointer-events:none;transition:opacity 140ms ease-out,display 140ms allow-discrete,overlay 140ms allow-discrete}
+.salon-popover[popover]:popover-open{opacity:1;pointer-events:auto}
+@starting-style{.salon-popover[popover]:popover-open{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+    .sheet.motion-sheet,.sheet.motion-sheet::backdrop,.salon-popover[popover],.animated-details summary svg:last-child,.payment-methods button,.complete-service{transition:none}
+}
+
+/* Press feedback stays on the button, separate from list layout motion. */
+.agenda-record,.history-record{transition:scale 150ms ease-out;transform-origin:center}
+.agenda-record:active,.history-record:active{scale:.988}
+@media(prefers-reduced-motion:reduce){.agenda-record,.history-record{transition:none}.agenda-record:active,.history-record:active{scale:1}}

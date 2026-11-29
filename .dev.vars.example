@@ -1,0 +1,3 @@
+# Copie para .dev.vars e substitua o marcador para testar OCR real.
+# Nunca publique o arquivo preenchido.
+OCR_SPACE_API_KEY=SUBSTITUA_PELA_SUA_CHAVE

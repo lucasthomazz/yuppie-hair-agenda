@@ -1,0 +1,72 @@
+/* The document is the application frame; only content panels scroll. */
+/* Keep every scroll surface usable without drawing scrollbar tracks or thumbs. */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+.app-shell{height:var(--app-height,100dvh);min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden}
+/* WebKit samples fixed/sticky edge containers for native status-bar tint.
+   An opaque header gives it a white candidate after the splash unmounts,
+   rather than retaining the fullscreen overlay/body's previous edge color. */
+.topbar{position:sticky;top:0;z-index:20;background:#fff;height:78px;min-height:78px;padding:8px 20px;flex-shrink:0}
+.brand{min-height:0}.brand-wordmark{width:100px;height:62px}
+.main-content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:16px 20px 24px;scroll-padding-top:12px}
+.bottom-nav{position:relative;inset:auto;left:auto;bottom:auto;transform:none;width:100%;max-width:none;flex-shrink:0;margin:0;padding:8px 12px max(8px,env(safe-area-inset-bottom));min-height:72px}
+.keyboard-open .bottom-nav{display:none}
+.page-intro{margin-bottom:14px}.page-intro h1{font-size:29px}.subtitle{margin-top:5px}
+.agenda-toolbar{position:sticky;top:-16px;z-index:12;padding-bottom:10px;background:var(--surface)}
+.agenda-actions{margin-bottom:12px}.agenda-actions .button{min-height:46px;padding:10px}
+.calendar-block{background:white;border:1px solid var(--line);border-radius:16px;padding:8px}
+.calendar-toolbar{gap:3px}.calendar-toolbar .date-control{min-width:0}.date-control>span{font-size:10px}
+.date-control input{display:block;min-width:0;min-height:38px;padding:0;font-size:16px}
+.calendar-month{text-transform:capitalize;text-align:center;font-size:12px;font-weight:600;color:var(--purple);line-height:1.5;margin:3px 0}
+.week-strip{margin:4px 0 0;gap:3px}.day-cell{min-height:60px;padding:7px 0 4px;gap:5px;border-radius:12px}.day-cell>span{font-size:10px}.day-cell strong{font-size:16px}.day-cell.today-cell:not(.selected){box-shadow:inset 0 0 0 1px #bf1b7544}.calendar-block button:active{transform:none}.day-cell:disabled{opacity:.35}
+.filter-scroll{margin:10px 0}.stats{margin:12px 0;gap:9px}.stat{padding:11px 12px}.stat strong{font-size:18px}.search{margin:14px 0}.pagination{margin:16px 0}
+.sheet{bottom:var(--keyboard-inset,0px);max-height:calc(var(--app-height,100dvh) - 12px)}
+.management-lock{height:var(--app-height,100dvh);bottom:auto;overflow:hidden;padding:16px 24px max(16px,env(safe-area-inset-bottom))}
+.lock-content{margin:clamp(24px,8dvh,70px) auto 0;padding:0;width:min(340px,100%)}
+.pin-native-label{display:flex;flex-direction:column;font-size:14px;font-weight:500;gap:8px;margin:26px 0 10px;color:white}
+.pin-native-input{display:block;width:100%;height:64px;min-height:64px;border:1px solid #ffffff80;border-radius:16px;background:#ffffff18;color:white;font-size:28px;letter-spacing:.4em;text-align:center;padding:12px 16px;caret-color:white;appearance:none;-webkit-appearance:none}
+.pin-native-input::placeholder{color:#ffffff90;opacity:1}.pin-native-input:focus{outline:2px solid white;outline-offset:3px;background:#ffffff22}.pin-input-hint{font-size:12px;font-weight:400;line-height:1.6;color:#f0e8f4;letter-spacing:normal}.pin-feedback{min-height:42px;font-size:13px}.lock-footnote{margin-top:18px!important}
+@media(max-width:360px){.topbar{padding-inline:16px}.main-content{padding-inline:14px}.management-lock{padding-inline:20px}.calendar-toolbar{gap:0}.calendar-block{padding:6px}.day-cell{border-radius:10px}.date-control input{font-size:16px}.today-button{font-size:11px;padding:6px}.lock-content h1{font-size:23px}}
+@media(max-height:540px){.management-lock{padding-top:8px}.lock-content{margin:8px auto 0}.lock-content>svg{display:none}.lock-content h1{font-size:22px}.lock-content>p{font-size:12px;margin-top:7px}.pin-native-label{margin-top:16px}.pin-native-input{height:54px;min-height:54px}.pin-feedback{min-height:32px}.lock-footnote{margin-top:8px!important}}
+@media(min-width:600px){.sheet{bottom:calc(var(--keyboard-inset,0px) + 16px);max-height:calc(var(--app-height,100dvh) - 32px)}}
+
+.agenda-content{padding-top:0}.agenda-toolbar{top:0;padding-top:16px}.topbar{height:calc(78px + env(safe-area-inset-top));min-height:calc(78px + env(safe-area-inset-top));padding-top:max(8px,env(safe-area-inset-top))}
+
+/* Mobile refinement: stable frame, reachable controls, resilient content. */
+.management-lock .lock-back{flex-shrink:0}
+.management-lock .lock-content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding:16px;padding:8px 4px 20px;margin-top:clamp(12px,4dvh,32px)}
+.management-lock .pin-native-input{font-size:28px;font-variant-numeric:tabular-nums;scroll-margin-block:20px}
+.lock-retry{min-height:44px;padding:10px 16px;border:1px solid #ffffff80;border-radius:12px;color:white;font-size:14px;margin:8px auto}
+
+/* Acesso à gestão em superfície branca, com contraste da marca. */
+/* The visual viewport shrinks over the keyboard; the exposed canvas must match. */
+html.management-active,html.management-active body{background:#fff;color-scheme:light}
+.management-lock{background:#fff;color:var(--ink)}
+.management-lock .lock-back,.management-lock .lock-content>svg,.management-lock .lock-content h1{color:var(--purple)}
+.management-lock .lock-content>p,.management-lock .pin-input-hint{color:var(--muted)}
+.management-lock .pin-native-label{color:var(--ink)}
+.management-lock .pin-native-input{background:var(--surface);border-color:#cbbbdc;color:var(--ink);caret-color:var(--purple)}
+.management-lock .pin-native-input::placeholder{color:var(--muted)}
+.management-lock .pin-native-input:focus{background:#fff;outline-color:var(--purple)}
+.management-lock .pin-native-input[aria-invalid=true]{border-color:#a52d45}
+.management-lock .pin-feedback{color:var(--purple)}
+.management-lock .lock-footnote{opacity:1}
+.management-lock .lock-retry{border-color:#cbbbdc;color:var(--purple)}
+.management-lock :focus-visible{outline-color:var(--purple)}
+.appointment{grid-template-columns:64px minmax(0,1fr);gap:10px;margin-top:12px}
+.appointment .time{min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.appointment-card{border-left-color:var(--line)}
+.appointment-footer{flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.appointment-footer>span{min-width:0;flex:1 1 90px;overflow-wrap:anywhere;font-size:12px}
+.appointment-footer>strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.chip{min-height:44px;font-size:13px}
+.history-card{gap:12px}.history-card>div{min-width:0}.history-card strong,.catalog-row strong,.block-row strong{overflow-wrap:anywhere}
+.catalog-row>div,.block-row>div{min-width:0}.catalog-row p,.block-row p{overflow-wrap:anywhere}
+.stat strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.appointment:active:not(:disabled),.bottom-nav button:active:not(:disabled),.catalog-row:active:not(:disabled){transform:none;background:var(--lavender)}
+@media(max-height:700px){.agenda-toolbar{position:relative}.page-intro{margin-bottom:10px}.agenda-actions{margin-bottom:8px}.calendar-month{margin:0}.day-cell{min-height:54px}.topbar{height:calc(66px + env(safe-area-inset-top));min-height:calc(66px + env(safe-area-inset-top))}.brand-wordmark{width:86px;height:50px}.bottom-nav{min-height:64px;padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}.bottom-nav button{min-height:50px}}
+@media(max-width:360px){.appointment{grid-template-columns:58px minmax(0,1fr);gap:8px}.appointment-card{padding:12px}.time strong{font-size:13px}.time span{font-size:10px}}
+
+@media(max-width:380px){.field-grid.backup-period-fields{grid-template-columns:minmax(0,1fr)}}

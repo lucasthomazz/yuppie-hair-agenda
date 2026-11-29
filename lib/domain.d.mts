@@ -1,0 +1,9 @@
+export type BookingInput={id:string;date:string;time:string;duration:number;description:string;client:string;staffId:string;priceCents:number};
+export type Professional={id:string;name:string};
+export type ParsedComanda={date:string;time:string;client:string;description:string;staffId:string;priceCents:number|null;duration:number;employeeHint:string;warnings:string[]};
+export function fold(s?:string):string;
+export function moneyToCents(value:unknown):number|null;
+export function validDate(value:unknown):boolean;
+export function minutes(value:unknown):number|null;
+export function validateBooking(b:BookingInput):string|null;
+export function parseComanda(text:string,staff?:Professional[]):ParsedComanda;

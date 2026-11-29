@@ -1,0 +1,21 @@
+.management-lock.lock-compact{padding:16px 24px max(20px,env(safe-area-inset-bottom));color-scheme:light}
+.lock-compact .lock-back{font-size:14px;padding:8px 0}
+.management-lock.lock-compact .lock-content{display:flex;flex-direction:column;align-items:stretch;width:min(350px,100%);margin-top:clamp(24px,7dvh,64px);padding:4px 4px 8px;scroll-padding:12px}
+.lock-compact .lock-content>svg{align-self:center;margin:0 auto 20px;width:40px;height:40px}
+.lock-compact .lock-content h1{font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.6px}
+.lock-compact .lock-content>p{font-size:15px;line-height:1.65;margin-top:14px}
+.lock-access-summary{display:block;margin-top:4px}
+.lock-compact .pin-native-label{font-size:15px;text-align:left;gap:10px;margin:32px 0 0}
+.management-lock.lock-compact .pin-native-input{height:62px;min-height:62px;background:#fff;border:1px solid #d7cce4;border-radius:14px;font-size:28px;letter-spacing:.42em;padding:10px 14px;box-shadow:none;outline:none;outline-offset:0;scroll-margin-block:12px}
+.lock-compact .pin-native-input::placeholder{color:#d2c9df;opacity:1}
+.management-lock.lock-compact .pin-native-input:focus{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple);outline:none}
+.management-lock.lock-compact .pin-native-input[aria-invalid=true]{border-color:#a52d45;box-shadow:0 0 0 1px #a52d45}
+.lock-compact .pin-input-hint{font-size:13px;line-height:1.6;text-align:center}
+.lock-compact .pin-feedback{min-height:0;font-size:14px;flex-shrink:0}
+.lock-compact .pin-feedback:not(:empty){margin-top:14px;min-height:28px}
+.management-lock.lock-compact .lock-footnote{margin-top:auto!important;padding-top:32px;font-size:13px!important;line-height:1.7}
+.lock-compact .lock-footnote span{color:var(--purple)}
+.lock-compact .lock-retry{margin-top:14px;flex-shrink:0}
+.keyboard-open .management-lock.lock-compact .lock-content{margin-top:10px}
+@media(max-height:600px){.management-lock.lock-compact .lock-content{margin-top:8px}.lock-compact .lock-content>svg{display:none}.lock-compact .lock-content h1{font-size:24px}.lock-compact .pin-native-label{margin-top:20px}.management-lock.lock-compact .lock-footnote{padding-top:20px}}
+@media(max-width:360px){.management-lock.lock-compact{padding-inline:20px}.lock-compact .lock-content h1{font-size:25px}.lock-compact .lock-content>p{font-size:14px}}

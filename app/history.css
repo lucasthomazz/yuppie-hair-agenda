@@ -1,0 +1,48 @@
+/* Histórico: leitura por dia, com atendimento e pagamento separados. */
+.history-view{--history-success:#176630;--history-success-bg:#e8f5eb;--history-pending:#885000;--history-pending-bg:#fff3dd;background:#fff;margin:-16px -20px -24px;padding:16px 20px 24px;min-height:100%}
+.history-view .page-intro{margin-bottom:20px}
+.history-view .search{margin:0 0 12px;min-height:48px;background:var(--surface);border-color:#ddd3e8}
+.history-view .search input{font-size:16px}
+.history-filters{margin-bottom:16px;border:1px solid #ddd3e8;border-radius:12px;background:var(--surface)}
+.history-filters>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;padding:12px;font-size:14px;color:var(--purple);list-style:none}
+.history-filters>summary::-webkit-details-marker{display:none}
+.history-filters>summary>span{flex:1;min-width:0}
+.history-filters>summary>svg:last-child{transition:rotate .15s}
+.history-filters[open]>summary>svg:last-child{rotate:90deg}
+.history-filters>.booking-fields{padding:0 12px 4px;border-top:1px solid var(--line)}
+.history-view .history-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 28px;padding:0 0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted)}
+.history-view .history-summary span{color:var(--muted);font-size:13px;line-height:1.5}
+.history-view .history-summary strong{color:var(--purple);font-size:20px}
+.history-view .history-summary small{flex-basis:100%;color:var(--muted);font-size:12px;margin:0;line-height:1.5}
+.history-timeline{display:flex;flex-direction:column;gap:20px}
+.history-day{padding-bottom:16px;border-bottom:1px solid #e7dfef;min-width:0}
+.history-day h2{color:var(--purple);font-size:20px;font-weight:700;line-height:1.4;letter-spacing:-.4px;margin-bottom:16px}
+.history-year{font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
+.history-records{list-style:none;padding:0;margin:0 0 0 5px;border-left:1px solid #d5c4e6}
+.history-records>li{position:relative;padding-left:20px;min-width:0}
+.history-records>li::before{content:'';position:absolute;left:-5px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--purple)}
+.history-records>li+li{padding-top:20px}
+.history-records>li+li::before{top:35px}
+.history-record{display:flex;flex-direction:column;gap:8px;width:100%;padding:6px 0 8px;text-align:left;border-radius:4px;min-width:0;color:var(--ink)}
+.history-record:hover{background:var(--surface)}
+.history-record:active:not(:disabled){transform:none}
+.history-record-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
+.history-client{font-size:18px;line-height:1.4;letter-spacing:-.3px;overflow-wrap:anywhere;flex:1;min-width:100px}
+.history-total{font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.history-service{font-size:15px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
+.history-meta{display:flex;align-items:flex-start;gap:8px 14px;flex-wrap:wrap;font-size:14px;line-height:1.5;color:var(--muted)}
+.history-meta>span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.history-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px}
+.history-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:1.5;font-weight:600;padding:5px 8px;border-radius:8px;max-width:100%}
+.history-badge.completed,.history-badge.received{color:var(--history-success);background:var(--history-success-bg)}
+.history-badge.outstanding{color:var(--history-pending);background:var(--history-pending-bg)}
+.history-badge.cancelled{color:#922f43;background:#faebee}
+.history-badge.neutral{color:var(--purple);background:var(--lavender)}
+.history-balances{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;line-height:1.6;color:var(--muted)}
+.history-balances strong{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+@media(max-width:360px){.history-view{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}.history-client,.history-total{font-size:17px}.history-records>li{padding-left:16px}}
+
+.history-filters .history-summary{margin:0 12px 16px;padding:12px 0 0;border-top:1px solid var(--line);border-bottom:0;flex-direction:row;text-align:left}
+
+.history-filters>summary strong{font-size:14px;font-weight:600;display:block}.history-filters>summary small{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}

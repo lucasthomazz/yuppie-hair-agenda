@@ -1,0 +1,27 @@
+.history-controls header h1{font-size:30px;color:var(--ink);letter-spacing:-1px}
+.history-controls header p{font-size:14px;line-height:1.6;color:var(--muted);margin-top:7px}
+.history-date{margin-top:20px;border:1px solid #e0d2ed;border-radius:16px;background:#fbf9fc}
+.history-date>summary{display:flex;align-items:center;gap:13px;padding:14px;min-height:72px;list-style:none;cursor:pointer;color:var(--purple)}
+.history-date>summary>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.history-date small{font-size:13px;color:var(--muted);text-transform:capitalize}
+.history-date strong{font-size:16px;line-height:1.4}
+.history-date>summary::-webkit-details-marker,.history-filter-choices summary::-webkit-details-marker{display:none}
+.history-date[open]>summary>svg:last-child,.history-filter-choices details[open] summary>svg:last-child{transform:rotate(90deg)}
+.history-controls .history-search{margin:14px 0 12px;background:#fbf9fc;border-color:#e0d2ed;border-radius:14px;min-height:50px}
+.history-filter-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.history-filter-choices details{min-width:0;border:1px solid #e0d2ed;border-radius:14px;background:#fbf9fc}
+.history-filter-choices summary{display:flex;align-items:center;gap:9px;list-style:none;min-height:56px;padding:12px;color:var(--purple);cursor:pointer;font-size:15px}
+.history-filter-choices summary strong{font-weight:600;color:var(--ink);flex:1}
+.history-filter-choices fieldset{padding:0 8px 10px;min-width:0;max-height:260px;overflow-y:auto}
+.history-filter-choices legend{font-size:12px;color:var(--muted);padding:6px 2px}
+.history-filter-choices label{display:flex;align-items:center;gap:7px;padding:10px 2px;min-height:44px;font-size:13px;line-height:1.5;color:var(--purple);overflow-wrap:anywhere}
+.history-filter-choices label span{flex:1;min-width:0}
+.history-filter-choices input{accent-color:var(--purple);width:16px;height:16px;flex-shrink:0}
+.history-filter-choices details:has(fieldset:focus-within){border-color:var(--purple)}
+.history-filter-caption{font-size:13px;line-height:1.7;color:var(--purple);margin:12px 0 18px;overflow-wrap:anywhere}
+.history-records-title{font-size:19px;line-height:1.5;color:var(--ink);border-top:1px solid var(--line);padding-top:18px;margin-bottom:16px}
+.history-day-nav{justify-content:space-between}
+.history-day-nav button{min-height:44px;padding:10px 14px;border:1px solid #e0d2ed;border-radius:12px;color:var(--purple)}
+.salon-records>.button{margin:10px 0}
+.salon-records>.small-note{margin-top:10px}
+@media(max-width:360px){.history-filter-choices summary{font-size:14px;gap:6px;padding:10px}.history-filter-choices label{font-size:12px}.history-date strong{font-size:15px}}

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {writeFile,mkdir} from 'node:fs/promises';
+const root=new URL('../',import.meta.url),base='http://127.0.0.1:5173';
+const sql=q=>JSON.parse(execFileSync(process.execPath,['--import','./scripts/sites-env.mjs','./node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--config','dist/server/wrangler.json','--persist-to','.wrangler/state','--json','--command',q],{cwd:root,windowsHide:true,encoding:'utf8'}));
+const rows=q=>sql(q)[0].results;
+const owner='test_'+crypto.randomUUID().replaceAll('-',''),checks=[];
+let cookies='__sites_local_auth=1';
+const pass=name=>{checks.push(name);console.log('PASS '+name);};
+async function api(path,method='GET',data){const r=await fetch(base+'/api/'+path,{method,headers:{cookie:cookies,'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});for(const h of r.headers.getSetCookie()){const pair=h.split(';')[0];cookies=cookies.split('; ').filter(x=>!x.startsWith(pair.split('=')[0]+'=')).concat(pair).join('; ');}return {status:r.status,body:await r.json()};}
+// Synthetic credential for the isolated test salon, never a production secret.
+const pin='482619';
+await api('management');
+const original=rows("SELECT * FROM salon_members WHERE user_id='local_seedy'")[0];assert.ok(original);
+const fixture={staff:crypto.randomUUID(),appointment:crypto.randomUUID(),trigger:'test_audit_'+Date.now()};
+try{
+ sql(`UPDATE salon_members SET salon_id='${owner}',role='owner',staff_id=NULL WHERE user_id='local_seedy';`);
+ assert.equal((await api('management')).body.canSetup,true);assert.equal((await api('management','POST',{pin})).status,409);assert.equal((await api('management','POST',{pin,confirmPin:pin,setup:true})).status,200);pass('Salão novo cria código exclusivo sem usar segredo global');
+ assert.equal((await api('settings','POST',{action:'hours',settings:{open:'09:00',close:'19:00',days:[0,1,2,3,4,5,6],breakStart:'',breakEnd:'',staff:{}}})).status,200);
+ assert.equal((await api('catalog','POST',{kind:'staff',id:fixture.staff,name:'Teste isolado',specialty:'',color:'#50148c'})).status,200);
+ const booking={id:fixture.appointment,date:'2092-02-20',time:'10:00',duration:30,client:'Teste recuperação',description:'Serviço de teste',staffId:fixture.staff,priceCents:10000};
+ assert.equal((await api('appointments','POST',booking)).status,201);
+ assert.equal((await api('appointments','POST',booking)).status,200);
+ assert.equal((await api('appointments','POST',{...booking,client:'Outro conteúdo'})).status,409);pass('Criação idempotente distingue reenvio igual de conteúdo divergente');
+ sql(`UPDATE salon_members SET role='professional',staff_id='${fixture.staff}' WHERE user_id='local_seedy'`);
+ assert.equal((await api('management','POST',{pin})).status,403);assert.equal((await api('settings')).status,403);assert.equal((await api('backup')).status,403);assert.equal((await api('data?from=2092-02-20&to=2092-02-20')).body.admin,false);pass('Profissional com PIN correto e cookie existente não acessa gestão');
+ sql("UPDATE salon_members SET role='operator',staff_id=NULL WHERE user_id='local_seedy'");assert.equal((await api('management','POST',{pin})).status,403);pass('Recepção com PIN correto não amplia permissão');
+ sql("UPDATE salon_members SET role='owner' WHERE user_id='local_seedy'");
+ assert.equal((await api('settings','POST',{action:'block',date:booking.date,time:'11:00',endTime:'12:00',staffId:fixture.staff,reason:'Ausência teste'})).status,200);
+ let exported=(await api('backup')).body;assert.equal(exported.format,3);assert.ok(exported.settings.length&&exported.blocks.length&&exported.events.length);assert.equal(exported.management_credentials,undefined);pass('Backup operacional inclui configurações e histórico, exclui credenciais');
+ const copy={...exported,appointments:[{...exported.appointments[0],id:crypto.randomUUID(),time:'11:00'}],payments:[],events:[]};
+ assert.equal((await api('backup','POST',{action:'restore',backup:copy})).status,409);assert.equal(rows(`SELECT id FROM appointments WHERE owner='${owner}'`).length,1);pass('Restauração recusa reserva futura em ausência sem alterar banco');
+ const failureId=crypto.randomUUID();sql(`CREATE TRIGGER ${fixture.trigger} BEFORE INSERT ON audit_records WHEN NEW.salon_id='${owner}' AND NEW.appointment_id='${failureId}' BEGIN SELECT RAISE(ABORT,'synthetic audit failure'); END`);
+ assert.equal((await api('appointments','POST',{...booking,id:failureId,time:'14:00'})).status,500);assert.equal(rows(`SELECT id FROM appointments WHERE id='${failureId}'`).length,0);sql(`DROP TRIGGER ${fixture.trigger}`);pass('Falha na auditoria desfaz criação do atendimento');
+ const payId=crypto.randomUUID();sql(`CREATE TRIGGER ${fixture.trigger} BEFORE INSERT ON audit_records WHEN NEW.salon_id='${owner}' AND NEW.action='pay' BEGIN SELECT RAISE(ABORT,'synthetic payment audit failure'); END`);
+ assert.equal((await api('appointments','PATCH',{id:booking.id,version:1,action:'pay',amountCents:2500,payment:'pix',paymentId:payId})).status,500);assert.equal(rows(`SELECT * FROM payment_records WHERE id='${payId}'`).length,0);assert.equal(rows(`SELECT version FROM appointments WHERE id='${booking.id}'`)[0].version,1);sql(`DROP TRIGGER ${fixture.trigger}`);pass('Falha de auditoria desfaz pagamento e atualização de versão');
+ assert.equal((await api('appointments','PATCH',{id:booking.id,version:1,action:'pay',amountCents:2500,payment:'pix',paymentId:payId})).status,200);
+ exported=(await api('backup')).body;sql(`DELETE FROM payment_records WHERE id='${payId}'`);
+ const preview=await api('backup','POST',{action:'preview',backup:exported});assert.equal(preview.status,200);assert.equal(preview.body.appointments,0);assert.equal(preview.body.payments,1);assert.deepEqual(preview.body.warnings,[],'Cópia operacional íntegra não deve exigir confirmação de avisos inexistentes');
+ assert.equal((await api('backup','POST',{action:'restore',backup:exported})).status,200);assert.equal(rows(`SELECT SUM(amount) AS total FROM payment_records WHERE salon_id='${owner}'`)[0].total,2500);pass('Recupera pagamento ausente de atendimento já existente');
+ const many={...exported,appointments:Array.from({length:201},()=>({...exported.appointments[0],id:crypto.randomUUID(),status:'cancelled',payment:null})),payments:[],events:[]};
+ many.payments=Array.from({length:1001},()=>({id:crypto.randomUUID(),appointment_id:many.appointments[0].id,amount:1,method:'pix',created_at:new Date().toISOString(),note:''}));
+ const manyPreview=await api('backup','POST',{action:'preview',backup:many});assert.equal(manyPreview.status,200);assert.deepEqual(manyPreview.body.warnings,[],'Cancelamentos sintéticos e pagamentos correspondentes não geram aviso de conclusão sem saldo');
+ assert.equal((await api('backup','POST',{action:'restore',backup:many})).status,200);
+ exported=(await api('backup')).body;assert.equal(exported.appointments.length,202);assert.equal(exported.payments.length,1002);pass('Exporta e importa além de 200 atendimentos e 1.000 pagamentos');
+ for(const table of ['payment_records','appointments','staff'])sql(`DELETE FROM ${table} WHERE ${table==='payment_records'?'salon_id':'owner'}='${owner}'`);
+ for(const table of ['salon_settings','schedule_blocks','audit_records'])sql(`DELETE FROM ${table} WHERE salon_id='${owner}'`);
+ const recoveryPreview=await api('backup','POST',{action:'preview',backup:exported,restoreConfiguration:true});assert.equal(recoveryPreview.status,200);assert.deepEqual(recoveryPreview.body.warnings,[],'Recuperação íntegra deve passar sem aceitar avisos genericamente');
+ assert.equal((await api('backup','POST',{action:'restore',backup:exported,restoreConfiguration:true})).status,200);
+ const recovered=(await api('backup')).body;for(const key of ['staff','appointments','payments','blocks','settings'])assert.equal(recovered[key].length,exported[key].length);assert.ok(recovered.events.length>=exported.events.length);pass('Reconstrói banco vazio com pagamentos, expediente, ausências e auditoria');
+ const warningId=crypto.randomUUID();
+ const historicalWarning={...exported,appointments:[{...exported.appointments.find(a=>a.id===booking.id),id:warningId,date:'2000-01-02',time:'10:00',status:'scheduled',lifecycle:'completed',price_cents:5000}],payments:[],events:[],blocks:[],settings:[]};
+ const warned=await api('backup','POST',{action:'preview',backup:historicalWarning});assert.equal(warned.status,200);assert.equal(warned.body.warnings.length,1);assert.match(warned.body.warnings[0],/^1 atendimento\(s\) concluído\(s\) com saldo em aberto/);
+ const notAcknowledged=await api('backup','POST',{action:'restore',backup:historicalWarning});assert.equal(notAcknowledged.status,409);assert.equal(notAcknowledged.body.code,'BACKUP_WARNING_ACK_REQUIRED');assert.equal(rows(`SELECT id FROM appointments WHERE id='${warningId}'`).length,0);
+ assert.equal((await api('backup','POST',{action:'restore',backup:historicalWarning,acknowledgeWarnings:true})).status,200);assert.equal(rows(`SELECT lifecycle,price_cents FROM appointments WHERE id='${warningId}'`)[0].lifecycle,'completed');
+ pass('Cópia histórica concluída sem pagamento exige prévia e aceite explícito antes de restaurar');
+ const guard=crypto.randomUUID();assert.throws(()=>sql(`INSERT INTO operation_guards VALUES('${guard}',0)`));assert.equal(rows(`SELECT * FROM operation_guards WHERE id='${guard}'`).length,0);pass('Proteção transacional recusa versão operacional inválida');
+ const next='739152';assert.equal((await api('management','PATCH',{currentPin:pin,newPin:next,confirmPin:next})).status,200);assert.equal((await api('settings')).status,403);assert.equal((await api('management','POST',{pin})).status,401);assert.equal((await api('management','POST',{pin:next})).status,200);pass('Código exclusivo por salão revoga sessões e rejeita código anterior');
+ await api('management','DELETE',{});
+ const pastAgenda=await api('data?mode=agenda&from=2000-01-01&to=2000-01-01&date=2000-01-01');assert.equal(pastAgenda.status,200);assert.equal(pastAgenda.body.admin,false);pass('Agenda antiga continua acessível sem sessão de gestão');
+ const expired=await api('data?mode=history&from=2000-01-01&to=2000-01-01');assert.equal(expired.status,403);assert.equal(expired.body.code,'MANAGEMENT_REQUIRED');pass('Histórico antigo com sessão encerrada identifica desbloqueio necessário');
+ const outsider='test_'+crypto.randomUUID();sql(`UPDATE salon_members SET salon_id='${outsider}' WHERE user_id='local_seedy'`);assert.equal((await api('management','POST',{pin:next})).status,409);pass('Novo código de um salão não abre gestão de outro salão');
+ assert.equal((await api('appointments','POST',null)).status,400);pass('Corpo JSON inválido retorna validação em vez de falha interna');
+}finally{
+ sql(`DROP TRIGGER IF EXISTS ${fixture.trigger}`);
+ sql(`UPDATE salon_members SET salon_id='${original.salon_id}',role='${original.role}',staff_id=${original.staff_id?"'"+original.staff_id+"'":'NULL'} WHERE user_id='local_seedy'`);
+ await mkdir(new URL('../outputs/fixes/',import.meta.url),{recursive:true});await writeFile(new URL('../outputs/fixes/integrity.json',import.meta.url),JSON.stringify({passed:checks.length,checks},null,2));
+}

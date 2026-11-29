@@ -1,0 +1,11 @@
+import type { Booking } from './contracts';
+export function collectReport(fetchPage: (page:number)=>Promise<{appointments:Booking[];hasMore:boolean}>):Promise<Booking[]>;
+export function reportCsv(rows:Booking[]):string;
+export type CashMovement={id:string;appointmentId:string;createdAt:string;serviceDate:string;client:string;staffId:string;staffName:string;amountCents:number;method:string;source:'payment'|'legacy'};
+export type CashMethodTotal={method:string;receivedCents:number;refundCents:number;netCents:number;count:number};
+export type CashTotals={receivedCents:number;refundCents:number;netCents:number;count:number;byMethod:CashMethodTotal[]};
+export type CashReport={movements:CashMovement[];hasMore:boolean;page:number;totals:CashTotals;from:string;to:string;timeZone:string;warnings?:string[]};
+export function cashPeriod(from:string,to:string):{start:string;end:string};
+export function cashTotals(rows:({method:string;amountCents:number}|{method:string;receivedCents:number;refundCents:number;count:number})[]):CashTotals;
+export function collectCashReport(fetchPage:(page:number)=>Promise<CashReport>):Promise<CashMovement[]>;
+export function cashReportCsv(rows:CashMovement[]):string;

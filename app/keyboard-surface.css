@@ -1,0 +1,18 @@
+/* Keep the canvas exposed by the keyboard matched to the current surface. */
+@media (max-width:600px), (hover:none) and (pointer:coarse) {
+  /* iOS can sample the canvas before focus/viewport callbacks run. */
+  html:root, body {
+    background:#fff;
+    color-scheme:light;
+  }
+  html:root.keyboard-surface-active,
+  html.keyboard-surface-active body {
+    background:var(--keyboard-surface);
+    color-scheme:light;
+  }
+}
+html.keyboard-open.keyboard-surface-active,
+html.keyboard-open.keyboard-surface-active body {
+  background:var(--keyboard-surface);
+  color-scheme:light;
+}

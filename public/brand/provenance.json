@@ -1,0 +1,17 @@
+{
+  "source": "Códigos_Yuppie_Hair.pdf",
+  "sourcePage": 1,
+  "method": "Original PDF path coordinates; official HEX values applied to main brand inks",
+  "paths": 42,
+  "colors": [
+    "#BF1B75",
+    "#C9D94E",
+    "#50148C",
+    "#0D0D0D"
+  ],
+  "splashVariant": {
+    "file": "yuppie-hair-splash.svg",
+    "derivedFrom": "yuppie-hair-wordmark.svg",
+    "change": "Purple lettering changed to white for contrast on #50148C; original path geometry, pink and lime inks preserved."
+  }
+}

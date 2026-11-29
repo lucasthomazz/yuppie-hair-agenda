@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs/promises');
+(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});const checks=[];try{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const state={staff:[{id:'staff-test',name:'Ana',specialty:'',color:'#8271cf',active:1}],appointments:[]};await page.route('**/api/data',r=>r.fulfill({json:state}));
+ const actual=JSON.parse(await fs.readFile(process.env.OCR_REPORT,'utf8'));let sent=0;let mode='success';let lastBody;
+ await page.route('**/api/ocr',async r=>{sent++;lastBody=r.request().postDataJSON();assert.ok(lastBody.image.startsWith('data:image/jpeg;base64,/9j/'));assert.ok(Buffer.from(lastBody.image.split(',')[1],'base64').length<=900000);
+ if(mode==='slow')await new Promise(resolve=>setTimeout(resolve,1600));
+ await r.fulfill(mode==='error'?{status:429,json:{error:'O leitor atingiu o limite temporário de uso.'}}:{json:{text:actual.text}}).catch(()=>{});
+ });
+ await page.goto('http://127.0.0.1:5173/',{waitUntil:'networkidle'});await page.getByRole('button',{name:'Comanda',exact:true}).click();
+ assert.ok(await page.getByText('A foto é enviada ao OCR.space',{exact:false}).isVisible());checks.push('Privacidade informa envio ao OCR.space');
+ for(const name of ['Fotografar comanda','Escolher da galeria']){const pending=page.waitForEvent('filechooser');await page.getByRole('button',{name}).click();const chooser=await pending;assert.equal(await chooser.element().getAttribute('capture'),name==='Fotografar comanda'?'environment':null);await chooser.setFiles([]);}checks.push('Câmera traseira e galeria abrem os seletores nativos');
+ await page.locator('input[type=file]').last().setInputFiles(process.env.COMANDA_TEST_IMAGE);await page.getByRole('heading',{name:'Confira sua comanda'}).waitFor();let dialog=page.locator('dialog[open]').first();
+ assert.equal(await dialog.getByLabel('Cliente opcional',{exact:true}).inputValue(),'Lucas');assert.equal(await dialog.getByLabel('Descrição do serviço').inputValue(),'CORTE DE CABELO');assert.equal(await dialog.getByLabel('Valor (R$)').inputValue(),'50,00');assert.equal(sent,1);checks.push('Foto real comprimida e texto real preenchem cliente, descrição e valor');
+ await dialog.getByRole('button',{name:'Editar dados'}).click();assert.equal(await dialog.getByLabel('Valor (R$)').inputValue(),'50,00');checks.push('Edição preserva extração');await dialog.getByRole('button',{name:'Fechar janela'}).click();
+ mode='error';await page.locator('input[type=file]').last().setInputFiles(process.env.COMANDA_TEST_IMAGE);await page.getByRole('alert').filter({hasText:'limite temporário'}).waitFor();assert.equal(await page.locator('dialog[open]').count(),0);checks.push('Erro da API não cria agendamento');
+ mode='slow';await page.locator('input[type=file]').last().setInputFiles(process.env.COMANDA_TEST_IMAGE);await page.getByRole('button',{name:'Cancelar leitura'}).click();await page.waitForTimeout(2200);assert.equal(await page.locator('dialog[open]').count(),0);checks.push('Cancelar ignora resultados tardios');
+ for(const width of [320,390,430]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}checks.push('Sem rolagem horizontal em 320, 390 e 430 pixels');assert.deepEqual(errors,[]);checks.push('Sem erros JavaScript');
+ await fs.writeFile(process.env.OCR_BROWSER_REPORT,JSON.stringify({passed:checks.length,checks,scope:'UI celular com resposta real previamente obtida do OCR.space; endpoint interceptado para não consumir leituras repetidas.'},null,2));console.log(checks);
+ }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

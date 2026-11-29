@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:5180';
+const response=await fetch(base+'/');assert.equal(response.status,200);
+const html=await response.text(),csp=response.headers.get('content-security-policy')||'';
+const nonce=csp.match(/'nonce-([^']+)'/)?.[1];assert.ok(nonce,'CSP precisa de nonce');
+const scripts=[...html.matchAll(/<script\b[^>]*>/g)].map(m=>m[0]).filter(s=>!s.includes('application/json'));
+assert.ok(scripts.length);assert.ok(scripts.every(s=>s.includes('nonce="'+nonce+'"')),'Bootstrap precisa usar o nonce da política');
+assert.equal(response.headers.get('x-content-type-options'),'nosniff');assert.match(csp,/frame-ancestors/);assert.doesNotMatch(csp,/unsafe-eval|script-src[^;]*unsafe-inline/);
+assert.equal(response.headers.get('referrer-policy'),'strict-origin-when-cross-origin');assert.match(response.headers.get('permissions-policy'),/camera=\(self\)/);
+const next=await fetch(base+'/');assert.notEqual(next.headers.get('content-security-policy'),csp,'nonce não pode ser reutilizado');
+assert.equal((await fetch(base+'/api/privacy')).status,401);assert.equal((await fetch(base+'/privacidade')).status,200);
+console.log('PASS produção local: nonce por requisição aplicado aos '+scripts.length+' scripts; cabeçalhos ativos; API protegida e página de privacidade acessível.');

@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from 'next';
+import MotionProvider from '../components/motion-provider';
+import './globals.css';
+import './operations.css';
+import './mobile-frame.css';
+import './history.css';
+import './agenda.css';
+import './appointment-detail.css';
+import './edit-booking.css';
+import './payment.css';
+import './cancel-booking.css';
+import './comanda.css';
+import './management-lock.css';
+import './history-controls.css';
+import './splash.css';
+import './floating-popover.css';
+import './salon-audit-fixes.css';
+import './audit-fixes.css';
+export const metadata: Metadata = {title:'Yuppie Hair · Agenda do salão',description:'Da comanda à agenda. Organize os atendimentos do Yuppie Hair.',manifest:'/manifest.webmanifest',appleWebApp:{capable:true,statusBarStyle:'default',title:'Yuppie Hair'},icons:{icon:'/favicon.svg?v=yuppie-1',apple:'/apple-icon.png?v=yuppie-1'}};
+export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover',themeColor:'#FFFFFF'};
+export default function Layout({children}:{children:React.ReactNode}) {return <html lang="pt-BR"><body><MotionProvider>{children}</MotionProvider></body></html>;}
+import './keyboard-surface.css';
+import './motion.css';
